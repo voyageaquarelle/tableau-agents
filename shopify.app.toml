@@ -2,14 +2,14 @@
 # Remplacer les deux valeurs marquées REMPLACER avant « shopify app deploy ».
 
 name = "Tableau de bord des agents"
-client_id = "REMPLACER_PAR_CLIENT_ID"
+client_id = "0195927826faeb7aa72d39ae58b6a5ff"
 application_url = "https://voyageaquarelle.github.io/tableau-agents/"
 embedded = true
 
 [access_scopes]
 # Clients : lecture et modification (fiches, champs, étiquettes). Commandes, produits, métaobjets : lecture.
 # read_all_orders : nécessaire pour voir les forfaits achetés il y a plus de 60 jours.
-scopes = "read_customers,write_customers,read_orders,read_all_orders,read_products,read_metaobjects"
+scopes = "read_customers,write_customers,read_orders,read_products,read_metaobjects"
 
 [access.admin]
 # La page lit l'API Admin directement depuis le navigateur (pas de serveur).
