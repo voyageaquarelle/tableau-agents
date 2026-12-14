@@ -1,0 +1,27 @@
+# Configuration de l'application « Tableau de bord des agents » — Voyage Aquarelle
+# Remplacer les deux valeurs marquées REMPLACER avant « shopify app deploy ».
+
+name = "Tableau de bord des agents"
+client_id = "REMPLACER_PAR_CLIENT_ID"
+application_url = "https://voyageaquarelle.github.io/tableau-agents/"
+embedded = true
+
+[access_scopes]
+# Clients : lecture et modification (fiches, champs, étiquettes). Commandes, produits, métaobjets : lecture.
+# read_all_orders : nécessaire pour voir les forfaits achetés il y a plus de 60 jours.
+scopes = "read_customers,write_customers,read_orders,read_all_orders,read_products,read_metaobjects"
+
+[access.admin]
+# La page lit l'API Admin directement depuis le navigateur (pas de serveur).
+embedded_app_direct_api_access = true
+# « online » : chaque personne voit ce que ses permissions Shopify lui permettent de voir.
+direct_api_mode = "online"
+
+[auth]
+redirect_urls = [ "https://voyageaquarelle.github.io/tableau-agents/" ]
+
+[webhooks]
+api_version = "2026-10"
+
+[build]
+automatically_update_urls_on_dev = false

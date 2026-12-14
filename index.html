@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Remplacer par le Client ID de l'application (Dev Dashboard Shopify) -->
+  <meta name="shopify-api-key" content="REMPLACER_PAR_CLIENT_ID">
+  <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+  <title>Tableau de bord des agents · Voyage Aquarelle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-logo" id="logo-box"><img id="logo" src="https://images.voyagesendirect.com/general_images/wp_logo/logo_voyageaquarelle-com_WC9_6a4fea8b1cbdb.svg" alt="Voyage Aquarelle"></div>
+        <div>
+          <div class="brand-eyebrow" id="sous-titre">Voyage Aquarelle · Portail conseillers</div>
+          <h1 id="titre">Tableau de bord des agents</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="badge-demo" id="demo-badge" hidden>Mode démo — données fictives</span>
+        <span class="updated" id="updated"></span>
+        <a class="btn btn-reglages" id="reglages" href="#" target="_top" hidden>⚙ Réglages</a>
+        <button class="btn btn-primary" id="nouvel-agent" type="button">+ Nouvel agent</button>
+        <button class="btn" id="refresh" type="button">↻ Actualiser</button>
+      </div>
+    </header>
+
+    <div class="loading" id="loading"><div class="spinner"></div><span>Chargement des agents depuis Shopify…</span></div>
+    <div class="error" id="error" hidden></div>
+
+    <main id="main" hidden>
+      <section class="grid-kpi">
+        <article class="card kpi kpi-big">
+          <h3>Agents actifs</h3>
+          <div class="kpi-value" id="k-actifs">—</div>
+          <p class="kpi-sub"><span id="k-equipe">—</span> dans l'équipe · <span id="k-total">—</span> comptes au total</p>
+        </article>
+        <article class="card kpi gauge-card">
+          <h3>Forfait <span class="annee">—</span> payé</h3>
+          <div class="gauge" id="g-payes"></div>
+        </article>
+        <article class="card kpi">
+          <h3>Forfait <span class="annee">—</span> non payé</h3>
+          <div class="kpi-value bad" id="k-nonpayes">—</div>
+          <p class="kpi-sub">Agents actifs sans forfait valide</p>
+        </article>
+        <article class="card kpi">
+          <h3>Déjà payé pour <span class="annee-suiv">—</span></h3>
+          <div class="kpi-value ok" id="k-suivante">—</div>
+          <p class="kpi-sub">Achats faits à partir de juillet</p>
+        </article>
+        <article class="card kpi">
+          <h3>En formation</h3>
+          <div class="kpi-value warn" id="k-formation">—</div>
+          <p class="kpi-sub">Inscrits, pas encore actifs</p>
+        </article>
+        <article class="card kpi gauge-card">
+          <h3>Formation complétée</h3>
+          <div class="gauge" id="g-formation"></div>
+        </article>
+      </section>
+
+      <section class="grid-charts" id="zone-graphiques">
+        <article class="card chart-card" id="carte-inscriptions">
+          <div class="card-head"><h3>Inscriptions à la formation</h3><span class="muted">12 derniers mois</span></div>
+          <div class="chart" id="c-inscriptions"></div>
+        </article>
+        <article class="card chart-card" id="carte-forfaits">
+          <div class="card-head"><h3>Forfaits <span class="annee">—</span></h3><span class="muted">agents actifs</span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="c-forfaits"></div>
+            <ul class="legend" id="l-forfaits"></ul>
+          </div>
+        </article>
+        <article class="card chart-card mini-stats" id="carte-stats">
+          <div class="mini"><h3>Webinaires suivis</h3><div class="kpi-value" id="k-webinaires">—</div><p class="kpi-sub">Total, tous agents</p></div>
+          <div class="mini"><h3>Rapports FAM</h3><div class="kpi-value" id="k-rapports">—</div><p class="kpi-sub">Dans la banque</p></div>
+          <div class="mini"><h3>Fiches incomplètes</h3><div class="kpi-value warn" id="k-incompletes">—</div><p class="kpi-sub">OPC ou cellulaire manquant</p></div>
+        </article>
+      </section>
+
+      <section class="card list-card">
+        <div class="toolbar">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Rechercher un nom, un courriel, un OPC, un cellulaire…" autocomplete="off">
+          </label>
+          <div class="chips" id="chips">
+            <button class="chip on" data-statut="">Tous</button>
+            <button class="chip" data-statut="Actif">Actifs</button>
+            <button class="chip" data-statut="En formation">En formation</button>
+            <button class="chip" data-statut="Équipe VA">Équipe</button>
+            <button class="chip" data-statut="Inactif">Inactifs</button>
+            <button class="chip" data-statut="Sans statut">Sans statut</button>
+          </div>
+          <select id="f-forfait" class="select" aria-label="Forfait"></select>
+          <select id="tri" class="select" aria-label="Trier">
+            <option value="nom">Trier : nom</option>
+            <option value="webinaires">Trier : webinaires</option>
+            <option value="rapports">Trier : rapports FAM</option>
+            <option value="formation">Trier : formation</option>
+          </select>
+        </div>
+        <div class="count" id="count"></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr>
+              <th>Agent</th><th>Statut</th><th>Forfait <span class="annee">—</span></th><th>Formation</th>
+              <th class="num">Webinaires</th><th class="num">Rapports FAM</th><th>OPC</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" hidden></aside>
+
+  <script src="demo-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
