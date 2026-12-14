@@ -6,6 +6,10 @@
   <!-- Remplacer par le Client ID de l'application (Dev Dashboard Shopify) -->
   <meta name="shopify-api-key" content="0195927826faeb7aa72d39ae58b6a5ff">
   <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('va-theme')||'sombre'}catch(e){document.documentElement.dataset.theme='sombre'}</script>
   <title>Tableau de bord des agents · Voyage Aquarelle</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -24,6 +28,7 @@
         <span class="updated" id="updated"></span>
         <a class="btn btn-reglages" id="reglages" href="#" target="_top" hidden>⚙ Réglages</a>
         <button class="btn btn-primary" id="nouvel-agent" type="button">+ Nouvel agent</button>
+        <button class="btn btn-theme" id="theme" type="button" aria-label="Changer de thème">☀</button>
         <button class="btn" id="refresh" type="button">↻ Actualiser</button>
       </div>
     </header>

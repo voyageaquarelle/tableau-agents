@@ -23,7 +23,7 @@
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   // Couleurs de Voyage Aquarelle
   // (remplacées par les Réglages enregistrés dans Shopify → Contenu → Métaobjets → « Réglages du tableau de bord des agents »)
-  const VA = { vert: '#0EA680', orange: '#F38520', jaune: '#F0AF13', rouge: '#E23F43', beige: '#DEEBEF', bleu: '#072049', bordure: '#1C3A6B' };
+  const VA = { vert: '#0EA680', orange: '#F38520', jaune: '#F0AF13', rouge: '#E23F43', beige: '#DEEBEF', bleu: '#072049', bordure: '#1C3A6B', bleuClair: '#4A86C8' };
   const PAL = ['#0EA680', '#F38520', '#0b8a6b', '#E23F43', '#d9940a', '#2f6fae', '#14b890', '#c97d06'];
   const colorOf = (k) => { let h = 0; for (const c of String(k)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
   const safeUrl = (u) => (/^https:\/\//i.test(u || '') ? u : '');
@@ -99,6 +99,7 @@
       ['couleur_cartes', '--panel', null], ['couleur_bordures', '--line', 'bordure'], ['couleur_alerte', '--va-rouge', 'rouge'],
       ['couleur_attention', '--va-jaune', 'jaune'], ['couleur_neutre', '--va-beige', 'beige']];
     for (const [cle, varCss, js] of map) { const c = couleur(f[cle]); if (c) { root.setProperty(varCss, c); if (js) VA[js] = c; } }
+    if (f.theme_par_defaut === 'clair' || f.theme_par_defaut === 'sombre') { themeDefaut = f.theme_par_defaut; if (!themeChoisi()) appliquerTheme(themeDefaut); }
     if (f.titre) { $('#titre').textContent = f.titre; document.title = f.titre; }
     if (f.sous_titre != null) $('#sous-titre').textContent = f.sous_titre;
     if (f.logo !== undefined) { const u = safeUrl(f.logo); $('#logo-box').hidden = !u; if (u) $('#logo').src = u; }
@@ -195,7 +196,7 @@
 
   // ---------- Dessins ----------
   const SVGNS = 'http://www.w3.org/2000/svg';
-  const svg = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const svg = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) { const v = String(attrs[k]); if (v.startsWith('var(')) e.style.setProperty(k, v); else e.setAttribute(k, v); } return e; };
   function arc(cx, cy, r, a0, a1) {
     const p = (a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
     const [x0, y0] = p(a0), [x1, y1] = p(a1);
@@ -204,7 +205,7 @@
   function jauge(pct, valeur, sous, couleur, taille = 200) {
     const s = svg('svg', { viewBox: '0 0 200 160', role: 'img', 'aria-label': valeur + ' ' + sous });
     const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, r = 78, cx = 100, cy = 95;
-    s.append(svg('path', { d: arc(cx, cy, r, a0, a1), stroke: VA.bordure, 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' }));
+    s.append(svg('path', { d: arc(cx, cy, r, a0, a1), stroke: 'var(--line)', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' }));
     const p = Math.max(0, Math.min(1, pct || 0));
     if (p > 0) {
       const id = 'g' + Math.random().toString(36).slice(2);
@@ -231,8 +232,8 @@
     const bw = (W - m.l - m.r) / donnees.length;
     for (let y = 0; y <= max; y += pas) {
       const yy = H - m.b - (y / max) * (H - m.t - m.b);
-      s.append(svg('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: VA.bordure, 'stroke-dasharray': '3 4' }));
-      const t = svg('text', { x: m.l - 6, y: yy + 4, 'text-anchor': 'end', class: 'axis' }); t.textContent = y; t.setAttribute('fill', '#8b93a3'); t.setAttribute('font-size', '11'); s.append(t);
+      s.append(svg('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: 'var(--line)', 'stroke-dasharray': '3 4' }));
+      const t = svg('text', { x: m.l - 6, y: yy + 4, 'text-anchor': 'end', class: 'axis' }); t.textContent = y; t.setAttribute('class', 'svg-muted'); t.setAttribute('font-size', '11'); s.append(t);
     }
     const tip = el('div', 'tip');
     donnees.forEach((d, i) => {
@@ -242,8 +243,8 @@
       r.addEventListener('mouseenter', () => { tip.textContent = `${d.label} : ${d.n} inscription${d.n > 1 ? 's' : ''}`; tip.style.left = x + w / 2 + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1; });
       r.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
       s.append(r);
-      if (d.n) { const v = svg('text', { x: x + w / 2, y: y - 5, 'text-anchor': 'middle', fill: '#c9cfdb', 'font-size': '11' }); v.textContent = d.n; s.append(v); }
-      if (donnees.length <= 12 && (W > 480 || i % 2 === 0)) { const t = svg('text', { x: x + w / 2, y: H - 8, 'text-anchor': 'middle', fill: '#8b93a3', 'font-size': '11' }); t.textContent = d.court; s.append(t); }
+      if (d.n) { const v = svg('text', { x: x + w / 2, y: y - 5, 'text-anchor': 'middle', class: 'svg-fg2', 'font-size': '11' }); v.textContent = d.n; s.append(v); }
+      if (donnees.length <= 12 && (W > 480 || i % 2 === 0)) { const t = svg('text', { x: x + w / 2, y: H - 8, 'text-anchor': 'middle', class: 'svg-muted', 'font-size': '11' }); t.textContent = d.court; s.append(t); }
     });
     conteneur.append(s, tip);
   }
@@ -252,15 +253,15 @@
     conteneur.replaceChildren(); legende.replaceChildren();
     const s = svg('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': 'Répartition des forfaits' });
     const r = 78, c = 2 * Math.PI * r; let off = 0;
-    s.append(svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: VA.bordure, 'stroke-width': 22 }));
+    s.append(svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: 'var(--line)', 'stroke-width': 22 }));
     for (const p of parts) {
       if (!p.n) continue;
       const len = (p.n / Math.max(total, 1)) * c;
       s.append(svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: p.couleur, 'stroke-width': 22, 'stroke-dasharray': `${Math.max(len - 2, 0)} ${c}`, 'stroke-dashoffset': -off, transform: 'rotate(-90 100 100)' }));
       off += len;
     }
-    const t1 = svg('text', { x: 100, y: 96, 'text-anchor': 'middle', fill: '#8b93a3', 'font-size': '13' }); t1.textContent = 'Total';
-    const t2 = svg('text', { x: 100, y: 126, 'text-anchor': 'middle', fill: '#f2f4f8', 'font-size': '34', 'font-weight': '700' }); t2.textContent = fmt(total);
+    const t1 = svg('text', { x: 100, y: 96, 'text-anchor': 'middle', class: 'svg-muted', 'font-size': '13' }); t1.textContent = 'Total';
+    const t2 = svg('text', { x: 100, y: 126, 'text-anchor': 'middle', class: 'svg-fg', 'font-size': '34', 'font-weight': '700' }); t2.textContent = fmt(total);
     s.append(t1, t2); conteneur.append(s);
     for (const p of parts) {
       const li = el('li'); const i = el('i'); i.style.background = p.couleur;
@@ -319,7 +320,7 @@
     const parts = [
       { label: 'Essentiel', n: parPlan('essentiel'), couleur: VA.vert },
       { label: 'Évolution', n: parPlan('evolution'), couleur: VA.orange },
-      { label: 'Performance', n: parPlan('performance'), couleur: VA.beige },
+      { label: 'Performance', n: parPlan('performance'), couleur: VA.bleuClair },
       { label: 'Non payé', n: actifs.length - payes, couleur: VA.rouge },
     ];
     anneau($('#c-forfaits'), $('#l-forfaits'), parts, actifs.length);
@@ -389,7 +390,7 @@
     gg.append(
       mk(jauge(pf, a.formationPct == null ? '—' : a.formationPct + ' %', a.formationFinie ? 'complétée' : 'en cours', VA.vert), 'Formation'),
       mk(jauge(a.webinaires / REGLAGES.objectifWebinaires, String(a.webinaires), `objectif ${REGLAGES.objectifWebinaires}`, VA.orange), 'Webinaires'),
-      mk(jauge(a.rapports / REGLAGES.objectifRapports, String(a.rapports), `objectif ${REGLAGES.objectifRapports}`, VA.beige), 'Rapports FAM'),
+      mk(jauge(a.rapports / REGLAGES.objectifRapports, String(a.rapports), `objectif ${REGLAGES.objectifRapports}`, VA.jaune), 'Rapports FAM'),
     );
     body.append(gg);
 
@@ -617,6 +618,15 @@
     return s;
   }
 
+  // ---------- Thème sombre / clair ----------
+  const THEME_CLE = 'va-theme';
+  let themeDefaut = 'sombre';
+  function themeChoisi() { try { return localStorage.getItem(THEME_CLE); } catch (e) { return null; } }
+  function appliquerTheme(t) {
+    document.documentElement.dataset.theme = t;
+    const b = $('#theme'); if (b) { b.textContent = t === 'clair' ? '☾' : '☀'; b.title = t === 'clair' ? 'Passer au thème sombre' : 'Passer au thème clair'; b.setAttribute('aria-label', b.title); }
+  }
+  appliquerTheme(themeChoisi() || themeDefaut);
   // ---------- Événements ----------
   $('#demo-badge').hidden = !DEMO;
   $('#q').addEventListener('input', (e) => { etat.q = e.target.value; rendreListe(); });
@@ -624,6 +634,11 @@
   $('#f-forfait').addEventListener('change', (e) => { etat.forfait = e.target.value; rendreListe(); });
   $('#tri').addEventListener('change', (e) => { etat.tri = e.target.value; rendreListe(); });
   $('#refresh').addEventListener('click', charger);
+  $('#theme').addEventListener('click', () => {
+    const t = document.documentElement.dataset.theme === 'clair' ? 'sombre' : 'clair';
+    try { localStorage.setItem(THEME_CLE, t); } catch (e) {}
+    appliquerTheme(t);
+  });
   $('#nouvel-agent').addEventListener('click', () => { if (etat.data) ouvrirEdition(null); });
   $('#overlay').addEventListener('click', fermerFiche);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerFiche(); });
