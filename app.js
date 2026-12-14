@@ -23,8 +23,8 @@
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   // Couleurs de Voyage Aquarelle
   // (remplacées par les Réglages enregistrés dans Shopify → Contenu → Métaobjets → « Réglages du tableau de bord des agents »)
-  const VA = { vert: '#0EA680', orange: '#F38520', jaune: '#F0AF13', rouge: '#E23F43', beige: '#DEEBEF', bleu: '#072049', bordure: '#1C3A6B', bleuClair: '#4A86C8' };
-  const PAL = ['#0EA680', '#F38520', '#0b8a6b', '#E23F43', '#d9940a', '#2f6fae', '#14b890', '#c97d06'];
+  const VA = { vert: '#009F8B', orange: '#F48619', jaune: '#F0AF13', rouge: '#E5484D', beige: '#9DB0C2', bleu: '#296EB1', violet: '#7C6CF2', bordure: '#1D3449', bleuClair: '#296EB1' };
+  const PAL = ['#296EB1', '#009F8B', '#F48619', '#7C6CF2', '#E5484D', '#1F8FBF', '#C2701A', '#5B4FD0'];
   const colorOf = (k) => { let h = 0; for (const c of String(k)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
   const safeUrl = (u) => (/^https:\/\//i.test(u || '') ? u : '');
 
@@ -102,7 +102,7 @@
     if (f.theme_par_defaut === 'clair' || f.theme_par_defaut === 'sombre') { themeDefaut = f.theme_par_defaut; if (!themeChoisi()) appliquerTheme(themeDefaut); }
     if (f.titre) { $('#titre').textContent = f.titre; document.title = f.titre; }
     if (f.sous_titre != null) $('#sous-titre').textContent = f.sous_titre;
-    if (f.logo !== undefined) { const u = safeUrl(f.logo); $('#logo-box').hidden = !u; if (u) $('#logo').src = u; }
+    if (f.logo) { const u = safeUrl(f.logo); if (u) { $('#logo').src = u; $('#logo-clair').src = u; } }
     if (Number(f.objectif_webinaires) > 0) REGLAGES.objectifWebinaires = Number(f.objectif_webinaires);
     if (Number(f.objectif_rapports) > 0) REGLAGES.objectifRapports = Number(f.objectif_rapports);
     const vis = { 'carte-inscriptions': f.afficher_graphique_inscriptions, 'carte-forfaits': f.afficher_anneau_forfaits, 'carte-stats': f.afficher_statistiques };
@@ -206,16 +206,15 @@
   function jauge(pct, valeur, sous, couleur, taille = 200) {
     const s = svg('svg', { viewBox: '0 0 200 160', role: 'img', 'aria-label': valeur + ' ' + sous });
     const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, r = 78, cx = 100, cy = 95;
-    s.append(svg('path', { d: arc(cx, cy, r, a0, a1), stroke: 'var(--line)', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' }));
+    s.append(svg('path', { d: arc(cx, cy, r, a0, a1), stroke: 'var(--line)', 'stroke-width': 12, fill: 'none', 'stroke-linecap': 'round' }));
     const p = Math.max(0, Math.min(1, pct || 0));
     if (p > 0) {
       const id = 'g' + Math.random().toString(36).slice(2);
       const defs = svg('defs', {}); const lg = svg('linearGradient', { id, x1: '0', y1: '0', x2: '1', y2: '0' });
-      lg.append(svg('stop', { offset: '0%', 'stop-color': couleur, 'stop-opacity': '.65' }), svg('stop', { offset: '100%', 'stop-color': couleur }));
+      lg.append(svg('stop', { offset: '0%', 'stop-color': couleur, 'stop-opacity': '.8' }), svg('stop', { offset: '100%', 'stop-color': couleur }));
       defs.append(lg); s.append(defs);
-      const path = svg('path', { d: arc(cx, cy, r, a0, a0 + (a1 - a0) * Math.min(p, 0.9999)), stroke: `url(#${id})`, 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' });
-      path.style.filter = `drop-shadow(0 0 6px ${couleur}66)`;
-      s.append(path);
+      const path = svg('path', { d: arc(cx, cy, r, a0, a0 + (a1 - a0) * Math.min(p, 0.9999)), stroke: `url(#${id})`, 'stroke-width': 12, fill: 'none', 'stroke-linecap': 'round' });
+            s.append(path);
     }
     const t = svg('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', class: 'g-val' }); t.textContent = valeur;
     const t2 = svg('text', { x: cx, y: cy + 28, 'text-anchor': 'middle', class: 'g-sub' }); t2.textContent = sous;
@@ -240,7 +239,7 @@
     donnees.forEach((d, i) => {
       const h = (d.n / max) * (H - m.t - m.b);
       const x = m.l + i * bw + bw * 0.18, w = bw * 0.64, y = H - m.b - h;
-      const r = svg('rect', { x, y, width: w, height: Math.max(h, d.n ? 2 : 0), rx: 5, fill: i === donnees.length - 1 ? VA.orange : VA.vert });
+      const r = svg('rect', { x, y, width: w, height: Math.max(h, d.n ? 2 : 0), rx: Math.min(8, w / 2), fill: i === donnees.length - 1 ? VA.orange : VA.bleu });
       r.addEventListener('mouseenter', () => { tip.textContent = `${d.label} : ${d.n} inscription${d.n > 1 ? 's' : ''}`; tip.style.left = x + w / 2 + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1; });
       r.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
       s.append(r);
@@ -254,15 +253,15 @@
     conteneur.replaceChildren(); legende.replaceChildren();
     const s = svg('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': 'Répartition des forfaits' });
     const r = 78, c = 2 * Math.PI * r; let off = 0;
-    s.append(svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: 'var(--line)', 'stroke-width': 22 }));
+    s.append(svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: 'var(--line)', 'stroke-width': 18 }));
     for (const p of parts) {
       if (!p.n) continue;
       const len = (p.n / Math.max(total, 1)) * c;
-      s.append(svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: p.couleur, 'stroke-width': 22, 'stroke-dasharray': `${Math.max(len - 2, 0)} ${c}`, 'stroke-dashoffset': -off, transform: 'rotate(-90 100 100)' }));
+      s.append(svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: p.couleur, 'stroke-width': 18, 'stroke-linecap': 'butt', 'stroke-dasharray': `${Math.max(len - 2, 0)} ${c}`, 'stroke-dashoffset': -off, transform: 'rotate(-90 100 100)' }));
       off += len;
     }
     const t1 = svg('text', { x: 100, y: 96, 'text-anchor': 'middle', class: 'svg-muted', 'font-size': '13' }); t1.textContent = 'Total';
-    const t2 = svg('text', { x: 100, y: 126, 'text-anchor': 'middle', class: 'svg-fg', 'font-size': '34', 'font-weight': '700' }); t2.textContent = fmt(total);
+    const t2 = svg('text', { x: 100, y: 126, 'text-anchor': 'middle', class: 'svg-fg', 'font-size': '34', 'font-weight': '600' }); t2.textContent = fmt(total);
     s.append(t1, t2); conteneur.append(s);
     for (const p of parts) {
       const li = el('li'); const i = el('i'); i.style.background = p.couleur;
@@ -321,8 +320,8 @@
     const parts = [
       { label: 'Essentiel', n: parPlan('essentiel'), couleur: VA.vert },
       { label: 'Évolution', n: parPlan('evolution'), couleur: VA.orange },
-      { label: 'Performance', n: parPlan('performance'), couleur: VA.bleuClair },
-      { label: 'Avec la formation', n: parPlan('inclus avec la formation'), couleur: VA.jaune },
+      { label: 'Performance', n: parPlan('performance'), couleur: VA.violet },
+      { label: 'Avec la formation', n: parPlan('inclus avec la formation'), couleur: VA.bleu },
       { label: 'Non payé', n: actifs.length - payes, couleur: VA.rouge },
     ];
     anneau($('#c-forfaits'), $('#l-forfaits'), parts, actifs.length);
@@ -392,7 +391,7 @@
     gg.append(
       mk(jauge(pf, a.formationPct == null ? '—' : a.formationPct + ' %', a.formationFinie ? 'complétée' : 'en cours', VA.vert), 'Formation'),
       mk(jauge(a.webinaires / REGLAGES.objectifWebinaires, String(a.webinaires), `objectif ${REGLAGES.objectifWebinaires}`, VA.orange), 'Webinaires'),
-      mk(jauge(a.rapports / REGLAGES.objectifRapports, String(a.rapports), `objectif ${REGLAGES.objectifRapports}`, VA.jaune), 'Rapports FAM'),
+      mk(jauge(a.rapports / REGLAGES.objectifRapports, String(a.rapports), `objectif ${REGLAGES.objectifRapports}`, VA.violet), 'Rapports FAM'),
     );
     body.append(gg);
 
