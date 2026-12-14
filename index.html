@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('va-theme')||'sombre'}catch(e){document.documentElement.dataset.theme='sombre'}</script>
   <title>Tableau de bord des agents · Voyage Aquarelle</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261214b">
 </head>
 <body>
   <div class="app">
@@ -42,31 +42,31 @@
     <main id="main" hidden>
       <section class="grid-kpi">
         <article class="card kpi kpi-big">
-          <div class="kpi-head"><span class="ico ico-bleu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><h3>Agents actifs</h3></div>
+          <div class="kpi-head"><span class="ico ico-bleu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><h3>Agents actifs</h3></div>
           <div class="kpi-value" id="k-actifs">—</div>
           <p class="kpi-sub"><span id="k-equipe">—</span> dans l'équipe · <span id="k-total">—</span> comptes au total</p>
         </article>
         <article class="card kpi gauge-card">
-          <div class="kpi-head"><span class="ico ico-vert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Forfait <span class="annee">—</span> payé</h3></div>
+          <div class="kpi-head"><span class="ico ico-vert"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Forfait <span class="annee">—</span> payé</h3></div>
           <div class="gauge" id="g-payes"></div>
         </article>
         <article class="card kpi">
-          <div class="kpi-head"><span class="ico ico-rouge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></span><h3>Forfait <span class="annee">—</span> non payé</h3></div>
+          <div class="kpi-head"><span class="ico ico-rouge"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></span><h3>Forfait <span class="annee">—</span> non payé</h3></div>
           <div class="kpi-value bad" id="k-nonpayes">—</div>
           <p class="kpi-sub">Agents actifs sans forfait valide</p>
         </article>
         <article class="card kpi">
-          <div class="kpi-head"><span class="ico ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3>Déjà payé pour <span class="annee-suiv">—</span></h3></div>
+          <div class="kpi-head"><span class="ico ico-violet"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3>Déjà payé pour <span class="annee-suiv">—</span></h3></div>
           <div class="kpi-value ok" id="k-suivante">—</div>
           <p class="kpi-sub">Achats faits à partir de juillet</p>
         </article>
         <article class="card kpi">
-          <div class="kpi-head"><span class="ico ico-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><h3>En formation</h3></div>
+          <div class="kpi-head"><span class="ico ico-orange"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><h3>En formation</h3></div>
           <div class="kpi-value warn" id="k-formation">—</div>
           <p class="kpi-sub">Inscrits, pas encore actifs</p>
         </article>
         <article class="card kpi gauge-card">
-          <div class="kpi-head"><span class="ico ico-vert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg></span><h3>Formation complétée</h3></div>
+          <div class="kpi-head"><span class="ico ico-vert"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg></span><h3>Formation complétée</h3></div>
           <div class="gauge" id="g-formation"></div>
         </article>
       </section>
@@ -129,7 +129,7 @@
   <div class="overlay" id="overlay" hidden></div>
   <aside class="drawer" id="drawer" aria-hidden="true" hidden></aside>
 
-  <script src="demo-data.js"></script>
-  <script src="app.js"></script>
+  <script src="demo-data.js?v=20261214b"></script>
+  <script src="app.js?v=20261214b"></script>
 </body>
 </html>
