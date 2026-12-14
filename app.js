@@ -150,7 +150,8 @@
         : (tags.has('agent-formation') || tags.has('agent-formations') || [...tags].some((t) => /^Completed Devenir/i.test(t))) ? 'En formation' : 'Sans statut';
       const finie = [...tags].some((t) => /^Completed Devenir/i.test(t));
       const mes = lignes.filter((o) => o.customer && ids.has(o.customer.id) && payee(o));
-      const forfaits = mes.filter((o) => o.type === REGLAGES.typeForfait).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+      // Le cours « Devenir conseiller en voyages - Niveau 1 » inclut le forfait annuel (même règle de dates)
+      const forfaits = mes.filter((o) => o.type === REGLAGES.typeForfait || REGLAGES.formationRegex.test(o.produit)).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
       let valide = null;
       for (const f of forfaits) { const d = new Date(f.createdAt); const fin = d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear(); if (valide == null || fin > valide) valide = fin; }
       const manuel = Number(pick('forfait_paye_jusqua')) || null;
@@ -177,7 +178,7 @@
         opc: pick('numero_opc'),
         champs: Object.assign({}, ...g.comptes.slice().reverse().map((c) => c.mf || {})),
         payeManuel, notes: pick('notes'),
-        forfait: payeManuel ? 'Payé hors Shopify' : forfaits[0] ? forfaits[0].produit.replace(/^Forfait annuel\s*/i, '') : '',
+        forfait: payeManuel ? 'Payé hors Shopify' : forfaits[0] ? (REGLAGES.formationRegex.test(forfaits[0].produit) ? 'Inclus avec la formation' : forfaits[0].produit.replace(/^Forfait annuel\s*/i, '')) : '',
         forfaitAchat: forfaits[0] ? forfaits[0].createdAt.slice(0, 10) : '',
         valide, paye: valide != null && valide >= ANNEE, payeSuivante: valide != null && valide >= ANNEE + 1,
         webinaires: webs.length || nbw, webinairesListe: webs,
@@ -321,6 +322,7 @@
       { label: 'Essentiel', n: parPlan('essentiel'), couleur: VA.vert },
       { label: 'Évolution', n: parPlan('evolution'), couleur: VA.orange },
       { label: 'Performance', n: parPlan('performance'), couleur: VA.bleuClair },
+      { label: 'Avec la formation', n: parPlan('inclus avec la formation'), couleur: VA.jaune },
       { label: 'Non payé', n: actifs.length - payes, couleur: VA.rouge },
     ];
     anneau($('#c-forfaits'), $('#l-forfaits'), parts, actifs.length);
