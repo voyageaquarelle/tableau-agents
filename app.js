@@ -154,6 +154,7 @@
       const forfaits = mes.filter((o) => o.type === REGLAGES.typeForfait || REGLAGES.formationRegex.test(o.produit)).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
       let valide = null;
       for (const f of forfaits) { const d = new Date(f.createdAt); const fin = d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear(); if (valide == null || fin > valide) valide = fin; }
+      const valideAchat = valide;
       const manuel = Number(pick('forfait_paye_jusqua')) || null;
       const payeManuel = manuel != null && (valide == null || manuel > valide);
       if (payeManuel) valide = manuel;
@@ -178,9 +179,9 @@
         opc: pick('numero_opc'),
         champs: Object.assign({}, ...g.comptes.slice().reverse().map((c) => c.mf || {})),
         payeManuel, notes: pick('notes'),
-        forfait: payeManuel ? 'Payé hors Shopify' : forfaits[0] ? (REGLAGES.formationRegex.test(forfaits[0].produit) ? 'Inclus avec la formation' : forfaits[0].produit.replace(/^Forfait annuel\s*/i, '')) : '',
+        forfait: payeManuel ? 'Payé (indiqué à la main)' : forfaits[0] ? (REGLAGES.formationRegex.test(forfaits[0].produit) ? 'Inclus avec la formation' : forfaits[0].produit.replace(/^Forfait annuel\s*/i, '')) : '',
         forfaitAchat: forfaits[0] ? forfaits[0].createdAt.slice(0, 10) : '',
-        valide, paye: valide != null && valide >= ANNEE, payeSuivante: valide != null && valide >= ANNEE + 1,
+        valide, valideAchat, forfaitEnLigne: forfaits[0] ? (REGLAGES.formationRegex.test(forfaits[0].produit) ? 'inclus avec la formation' : forfaits[0].produit.replace(/^Forfait annuel\s*/i, '')) : '', paye: valide != null && valide >= ANNEE, payeSuivante: valide != null && valide >= ANNEE + 1,
         webinaires: webs.length || nbw, webinairesListe: webs,
         rapports: sesRapports.length, rapportsListe: sesRapports.map((r) => v(r.titre) + (v(r.destination) ? ' — ' + v(r.destination) : '')),
         comptes: g.comptes.map((c) => ({ id: c.id.split('/').pop(), mail: c.mail })),
@@ -372,8 +373,8 @@
     tb.replaceChildren(frag);
   }
 
-  function ouvrirFiche(a) {
-    const d = $('#drawer');
+  function ouvrirFiche(a, garderDefilement) {
+    const d = $('#drawer'); const haut = garderDefilement ? d.scrollTop : 0;
     const hero = el('div', 'd-hero');
     const close = el('button', 'd-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Fermer'); close.onclick = fermerFiche;
     const id = el('div', 'd-id'); const info = el('div');
@@ -393,7 +394,7 @@
       mk(jauge(a.webinaires / REGLAGES.objectifWebinaires, String(a.webinaires), `objectif ${REGLAGES.objectifWebinaires}`, VA.orange), 'Webinaires'),
       mk(jauge(a.rapports / REGLAGES.objectifRapports, String(a.rapports), `objectif ${REGLAGES.objectifRapports}`, VA.violet), 'Rapports FAM'),
     );
-    body.append(gg);
+    body.append(actionsRapides(a), gg);
 
     const sec = (t) => { const s = el('section', 'd-sec'); s.append(el('h4', null, t)); return s; };
     const dl = (pairs) => {
@@ -429,7 +430,7 @@
 
     d.replaceChildren(hero, body);
     d.hidden = false; d.setAttribute('aria-hidden', 'false'); $('#overlay').hidden = false;
-    close.focus();
+    if (garderDefilement) d.scrollTop = haut; else close.focus();
   }
   function fermerFiche() { const d = $('#drawer'); d.hidden = true; d.setAttribute('aria-hidden', 'true'); $('#overlay').hidden = true; }
 
@@ -468,7 +469,7 @@
   };
 
   function champsEditables() {
-    const defs = (etat.data.definitions || []).filter((d) => !NON_MODIFIABLES.has(d.key) && !/^list\./.test(d.type));
+    const defs = (etat.data.definitions || []).filter((d) => !NON_MODIFIABLES.has(d.key) && d.key !== 'forfait_paye_jusqua' && !/^list\./.test(d.type));
     return defs.sort((x, y) => {
       const ix = ORDRE.indexOf(x.key), iy = ORDRE.indexOf(y.key);
       return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy) || x.nom.localeCompare(y.nom, 'fr');
@@ -582,16 +583,100 @@
       erreurs(r.metafieldsDelete);
     }
     const statut = form.elements.statut.value;
-    if (statut !== a.statut) {
-      const { ajout, retrait } = ETIQUETTES[statut];
-      for (const id of owners) {
-        const r1 = await gql('mutation($id:ID!,$t:[String!]!){ tagsAdd(id:$id, tags:$t){ userErrors{ field message } } }', { id, t: ajout });
-        erreurs(r1.tagsAdd);
-        const r2 = await gql('mutation($id:ID!,$t:[String!]!){ tagsRemove(id:$id, tags:$t){ userErrors{ field message } } }', { id, t: retrait });
-        erreurs(r2.tagsRemove);
+    if (statut !== a.statut) await changerStatut(a, statut);
+    return a.cle;
+  }
+
+  async function changerStatut(a, statut) {
+    const { ajout, retrait } = ETIQUETTES[statut];
+    for (const c of a.comptes) {
+      const id = 'gid://shopify/Customer/' + c.id;
+      const r1 = await gql('mutation($id:ID!,$t:[String!]!){ tagsAdd(id:$id, tags:$t){ userErrors{ field message } } }', { id, t: ajout });
+      erreurs(r1.tagsAdd);
+      const r2 = await gql('mutation($id:ID!,$t:[String!]!){ tagsRemove(id:$id, tags:$t){ userErrors{ field message } } }', { id, t: retrait });
+      erreurs(r2.tagsRemove);
+    }
+  }
+
+  // ---------- Actions rapides (un clic) ----------
+  // Même règle que le forfait : janvier à juin → 31 déc. de l'année; à partir de juillet → 31 déc. de l'année suivante
+  const anneeCouverte = (d = new Date()) => (d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear());
+
+  function avis(texte, mauvais) {
+    let t = $('#avis');
+    if (!t) { t = el('div', 'avis'); t.id = 'avis'; t.setAttribute('role', 'status'); document.body.append(t); }
+    t.textContent = texte; t.classList.toggle('bad', !!mauvais); t.classList.add('on');
+    clearTimeout(avis.minuterie); avis.minuterie = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  function interrupteur(on, verrouille, quandChange) {
+    const b = el('button', 'switch' + (on ? ' on' : '')); b.type = 'button';
+    b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on)); b.append(el('i'));
+    b.disabled = !!verrouille;
+    b.onclick = async () => {
+      const nv = !b.classList.contains('on');
+      b.classList.toggle('on', nv); b.setAttribute('aria-checked', String(nv)); b.disabled = true;
+      try { await quandChange(nv); }
+      catch (e) { b.classList.toggle('on', !nv); b.setAttribute('aria-checked', String(!nv)); b.disabled = false; avis('Non enregistré : ' + (e && e.message ? e.message : e), true); }
+    };
+    return b;
+  }
+
+  function apresChangement(a, message) {
+    rendreKpi(); rendreListe(); ouvrirFiche(a, true);
+    avis(DEMO ? message + ' (mode démo : rien n’est enregistré)' : message);
+  }
+
+  async function changerForfait(a, paye) {
+    const annee = Math.max(anneeCouverte(), ANNEE);
+    if (!DEMO) {
+      const owners = a.comptes.map((c) => 'gid://shopify/Customer/' + c.id);
+      if (paye) {
+        const r = await gql('mutation($m:[MetafieldsSetInput!]!){ metafieldsSet(metafields:$m){ userErrors{ field message } } }',
+          { m: owners.map((ownerId) => ({ ownerId, namespace: 'agence', key: 'forfait_paye_jusqua', type: 'number_integer', value: String(annee) })) });
+        erreurs(r.metafieldsSet);
+      } else {
+        const r = await gql('mutation($m:[MetafieldIdentifierInput!]!){ metafieldsDelete(metafields:$m){ userErrors{ field message } } }',
+          { m: owners.map((ownerId) => ({ ownerId, namespace: 'agence', key: 'forfait_paye_jusqua' })) });
+        erreurs(r.metafieldsDelete);
       }
     }
-    return a.cle;
+    a.champs.forfait_paye_jusqua = paye ? String(annee) : '';
+    a.payeManuel = paye && (a.valideAchat == null || annee > a.valideAchat);
+    a.valide = a.payeManuel ? annee : a.valideAchat;
+    a.paye = a.valide != null && a.valide >= ANNEE; a.payeSuivante = a.valide != null && a.valide >= ANNEE + 1;
+    a.forfait = a.payeManuel ? 'Payé (indiqué à la main)' : a.forfaitEnLigne ? (a.forfaitEnLigne === 'inclus avec la formation' ? 'Inclus avec la formation' : a.forfaitEnLigne) : '';
+    apresChangement(a, paye ? `${a.nom} : forfait payé jusqu’au 31 déc. ${a.valide}` : `${a.nom} : forfait marqué non payé`);
+  }
+
+  function actionsRapides(a) {
+    const s = el('section', 'd-quick');
+    // Forfait payé : oui / non
+    const enLigne = a.valideAchat != null && a.valideAchat >= ANNEE;
+    const row = el('div', 'q-row'); const txt = el('div', 'q-txt');
+    txt.append(el('div', 'q-titre', 'Forfait payé'));
+    txt.append(el('div', 'q-sous', enLigne
+      ? `Payé en ligne (${a.forfaitEnLigne}) · valide jusqu’au 31 déc. ${a.valideAchat}`
+      : a.paye ? `Oui · valide jusqu’au 31 déc. ${a.valide}`
+      : `Non · active si l’agent a payé autrement (chèque, virement…)`));
+    row.append(txt, interrupteur(a.paye, enLigne, (v) => changerForfait(a, v)));
+    // Statut en un clic
+    const row2 = el('div', 'q-row q-col');
+    row2.append(el('div', 'q-titre', 'Statut'));
+    const seg = el('div', 'seg');
+    for (const sx of STATUTS) {
+      const b = el('button', 'seg-b' + (a.statut === sx ? ' on' : ''), sx === 'Équipe VA' ? 'Équipe' : sx); b.type = 'button';
+      b.onclick = async () => {
+        if (a.statut === sx) return;
+        $$('.seg-b', seg).forEach((x) => { x.disabled = true; x.classList.toggle('on', x === b); });
+        try { if (!DEMO) await changerStatut(a, sx); a.statut = sx; apresChangement(a, `${a.nom} : statut « ${sx} »`); }
+        catch (e) { avis('Non enregistré : ' + (e && e.message ? e.message : e), true); ouvrirFiche(a, true); }
+      };
+      seg.append(b);
+    }
+    row2.append(seg);
+    s.append(row, row2);
+    return s;
   }
 
   async function creerAgent(form) {

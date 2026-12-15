@@ -201,3 +201,27 @@ html[data-theme="clair"] .pill.team{color:var(--va-violet)}
 html[data-theme="clair"] .d-close{background:var(--sunk)}
 html[data-theme="clair"] .d-hero .btn{background:var(--sunk)!important;box-shadow:none!important}
 .svg-muted{fill:var(--muted)} .svg-fg{fill:var(--fg)} .svg-fg2{fill:var(--fg-2)}
+
+/* Actions rapides : interrupteur et choix du statut */
+.d-quick{background:var(--panel);border-radius:20px;padding:6px 18px;box-shadow:var(--shadow)}
+.q-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.q-row+.q-row{border-top:1px solid var(--line)}
+.q-col{flex-direction:column;align-items:stretch;gap:10px}
+.q-titre{font-size:15px;font-weight:600;letter-spacing:-.015em}
+.q-sous{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+.switch{flex:none;position:relative;width:52px;height:32px;border:0;border-radius:99px;background:color-mix(in srgb,var(--muted) 35%,transparent);cursor:pointer;padding:0;transition:background .25s ease}
+.switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.switch.on{background:#34C759}
+.switch.on i{transform:translateX(20px)}
+.switch:disabled{cursor:default}
+.switch:disabled:not(.on){opacity:.5}
+.switch:focus-visible{outline:2px solid var(--va-bleu);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sunk);border-radius:14px;padding:4px}
+.seg-b{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:9px 6px;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.seg-b:hover{color:var(--fg)}
+.seg-b.on{background:var(--panel-2);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.seg-b:disabled{cursor:wait}
+html[data-theme="clair"] .seg-b.on{background:#fff;box-shadow:0 1px 3px rgba(7,37,63,.12),0 0 0 .5px rgba(7,37,63,.06)}
+.avis{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:12px 20px;border-radius:99px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1);z-index:50;max-width:calc(100% - 40px)}
+.avis.on{opacity:1;transform:translate(-50%,0)}
+.avis.bad{background:var(--va-rouge);color:#fff}
